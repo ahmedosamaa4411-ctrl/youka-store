@@ -13,8 +13,14 @@ from urllib.parse import urlparse
 
 BASE_DIR = Path(__file__).resolve().parent
 PUBLIC_DIR = BASE_DIR / "public"
-UPLOADS_DIR = PUBLIC_DIR / "uploads"
-DATA_DIR = BASE_DIR / "data"
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+BUNDLED_STORE_FILE = BASE_DIR / "data" / "store.json"
+if IS_VERCEL:
+    DATA_DIR = Path("/tmp/youka-store/data")
+    UPLOADS_DIR = Path("/tmp/youka-store/uploads")
+else:
+    DATA_DIR = BASE_DIR / "data"
+    UPLOADS_DIR = PUBLIC_DIR / "uploads"
 STORE_FILE = DATA_DIR / "store.json"
 
 DATA_LOCK = threading.Lock()
@@ -151,9 +157,14 @@ def ensure_store():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
     if not STORE_FILE.exists():
-        STORE_FILE.write_text(
-            json.dumps(DEFAULT_STORE, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        if IS_VERCEL and BUNDLED_STORE_FILE.exists():
+            STORE_FILE.write_text(
+                BUNDLED_STORE_FILE.read_text(encoding="utf-8"), encoding="utf-8"
+            )
+        else:
+            STORE_FILE.write_text(
+                json.dumps(DEFAULT_STORE, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
 
 
 def read_store():
