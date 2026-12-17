@@ -274,6 +274,16 @@ def verify_admin_token(token, admin_pin):
     return hmac.compare_digest(parts[1], expected)
 
 
+def normalize_product_images(body):
+    imgs = []
+    if isinstance(body.get("images"), list):
+        imgs = [str(u).strip() for u in body["images"] if str(u).strip()]
+    single = str(body.get("image", "")).strip()
+    if single and single not in imgs:
+        imgs.insert(0, single)
+    return imgs
+
+
 def public_store_payload(data):
     safe_settings = {k: v for k, v in data["settings"].items() if k != "adminPin"}
     return {
@@ -449,6 +459,7 @@ class YoukaHandler(BaseHTTPRequestHandler):
             old_price = body.get("oldPrice")
             old_price_val = float(old_price) if old_price not in (None, "", 0, "0") else None
 
+            imgs = normalize_product_images(body)
             data = read_store()
             prod = {
                 "id": f"prod-{uuid.uuid4().hex[:8]}",
@@ -462,7 +473,8 @@ class YoukaHandler(BaseHTTPRequestHandler):
                 "badge": str(body.get("badge", "")).strip(),
                 "inStock": bool(body.get("inStock", True)),
                 "featured": bool(body.get("featured", False)),
-                "image": str(body.get("image", "")).strip(),
+                "image": imgs[0] if imgs else "",
+                "images": imgs,
                 "createdAt": int(time.time()),
             }
             data["products"].insert(0, prod)
@@ -546,8 +558,10 @@ class YoukaHandler(BaseHTTPRequestHandler):
                         prod["inStock"] = bool(body["inStock"])
                     if "featured" in body:
                         prod["featured"] = bool(body["featured"])
-                    if "image" in body:
-                        prod["image"] = str(body["image"]).strip()
+                    if "images" in body or "image" in body:
+                        imgs = normalize_product_images(body)
+                        prod["images"] = imgs
+                        prod["image"] = imgs[0] if imgs else ""
                     write_store(data)
                     self.send_json(200, prod)
                     return
