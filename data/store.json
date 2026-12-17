@@ -1,0 +1,157 @@
+{
+  "settings": {
+    "brandName": "YOUKA STORE",
+    "tagline": "أناقة نسائية عصرية بلمسة فاخرة",
+    "announcement": "شحن سريع لجميع المحافظات • تشكيلة الموسم الجديد متاحة الآن",
+    "heroTitle": "تألقي بأسلوبك الخاص",
+    "heroSubtitle": "قطع نسائية مختارة بعناية تجمع بين الرقي والراحة لإطلالة يومية استثنائية.",
+    "currency": "ج.م",
+    "whatsapp": "201207826244",
+    "instagram": "https://instagram.com",
+    "tiktok": "https://tiktok.com",
+    "adminPin": "Aya01207826244"
+  },
+  "categories": [
+    {
+      "id": "cat-sweatshirts",
+      "name": "سويت شيرت",
+      "subtitle": "قصّات أوفر سايز وخامات قطنية فاخرة",
+      "createdAt": 1734400001
+    },
+    {
+      "id": "cat-dresses",
+      "name": "دريسات",
+      "subtitle": "إطلالات ناعمة للخروج والمناسبات",
+      "createdAt": 1734400002
+    },
+    {
+      "id": "cat-blazers",
+      "name": "بليزرات وجاكيتات",
+      "subtitle": "لمسة كلاسيك شيك تناسب كل الأوقات",
+      "createdAt": 1734400003
+    },
+    {
+      "id": "cat-sets",
+      "name": "أطقم شيك",
+      "subtitle": "تنسيقات جاهزة بألوان هادية ومميزة",
+      "createdAt": 1734400004
+    }
+  ],
+  "products": [
+    {
+      "id": "prod-1",
+      "categoryId": "cat-sweatshirts",
+      "name": "سويت شيرت أوفر سايز روز باودر",
+      "price": 850,
+      "oldPrice": 1050,
+      "description": "سويت شيرت خامة ميلتون قطن 100% مبطن ناعم بقصة أوفر سايز مريحة ولون روز هادي يليق بكل التنسيقات.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "روز باودر",
+        "أسود فحمي",
+        "أوف وايت"
+      ],
+      "badge": "الأكثر مبيعاً",
+      "inStock": true,
+      "featured": true,
+      "image": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85",
+      "createdAt": 1734400101
+    },
+    {
+      "id": "prod-2",
+      "categoryId": "cat-sweatshirts",
+      "name": "هودي سويت شيرت نوار مينيمال",
+      "price": 920,
+      "oldPrice": null,
+      "description": "تصميم مينيمال أنيق باللون الأسود المطفي مع تفاصيل خياطة راقية وخامة دافئة وثابتة مع الغسيل.",
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "أسود",
+        "رمادي دخاني"
+      ],
+      "badge": "جديد",
+      "inStock": true,
+      "featured": true,
+      "image": "https://images.unsplash.com/photo-1554568218-0f1715e72254?auto=format&fit=crop&w=900&q=85",
+      "createdAt": 1734400102
+    },
+    {
+      "id": "prod-3",
+      "categoryId": "cat-dresses",
+      "name": "دريس ساتان شامبين سهرة",
+      "price": 1650,
+      "oldPrice": 1950,
+      "description": "دريس انسيابي بخامة ساتان حريري فاخرة وقصة تبرز الأناقة بأسلوب هادي وراقي للمناسبات المسائية.",
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "شامبين روز",
+        "أسود ملكي"
+      ],
+      "badge": "خصم",
+      "inStock": true,
+      "featured": true,
+      "image": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=85",
+      "createdAt": 1734400103
+    },
+    {
+      "id": "prod-4",
+      "categoryId": "cat-blazers",
+      "name": "بليزر كلاسيك قصّة باريسية",
+      "price": 1480,
+      "oldPrice": null,
+      "description": "بليزر مبطن بالكامل بأكتاف متناسقة وأزرار معدنية أنيقة، مثالي للعمل والخروجات الكاجوال الشيك.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "أسود",
+        "بيج رملي",
+        "كشمير"
+      ],
+      "badge": "جديد",
+      "inStock": true,
+      "featured": true,
+      "image": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=85",
+      "createdAt": 1734400104
+    },
+    {
+      "id": "prod-5",
+      "categoryId": "cat-sets",
+      "name": "طقم كاجوال شيك قطعتين لؤلؤي",
+      "price": 1350,
+      "oldPrice": 1550,
+      "description": "طقم عملي وراقي من قطعتين بخامة ناعمة وانسيابية، يوفر إطلالة متكاملة بدون مجهود.",
+      "sizes": [
+        "One Size",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "كريمي لؤلؤي",
+        "موكا",
+        "روز هادي"
+      ],
+      "badge": "كمية محدودة",
+      "inStock": true,
+      "featured": false,
+      "image": "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=900&q=85",
+      "createdAt": 1734400105
+    }
+  ]
+}

@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YOUKA STORE — أزياء نسائية فاخرة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            border: 'hsl(var(--border))',
+            background: 'hsl(var(--background))',
+            foreground: 'hsl(var(--foreground))',
+            primary: {
+              DEFAULT: 'hsl(var(--primary))',
+              foreground: 'hsl(var(--primary-foreground))',
+            },
+            secondary: {
+              DEFAULT: 'hsl(var(--secondary))',
+              foreground: 'hsl(var(--secondary-foreground))',
+            },
+            muted: {
+              DEFAULT: 'hsl(var(--muted))',
+              foreground: 'hsl(var(--muted-foreground))',
+            },
+            card: {
+              DEFAULT: 'hsl(var(--card))',
+              foreground: 'hsl(var(--card-foreground))',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/assets/shadcn-theme.css" />
+  <style>
+    .product-card-img {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .product-card:hover .product-card-img {
+      transform: scale(1.06);
+    }
+    .cat-pill[data-active="true"] {
+      background: linear-gradient(135deg, #F6CFC4 0%, #E6B1A2 100%);
+      color: #0B0B0E;
+      border-color: transparent;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="youka-velvet-bg min-h-screen flex flex-col selection:bg-[#F1BCAE]/30 selection:text-[#F6CFC4]">
+  <!-- Top Announcement Strip -->
+  <div id="announcementBar" class="w-full bg-[#121116] border-b border-white/[0.06] text-center py-2 px-4 text-xs text-[#E8C5BA] tracking-wide">
+    شحن سريع لجميع المحافظات • تشكيلة الموسم الجديد متاحة الآن
+  </div>
+
+  <!-- Sticky Luxury Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#0B0B0E]/80 border-b border-white/[0.07]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-18 py-3 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#top" class="flex items-center gap-3 group shrink-0">
+        <div class="w-11 h-11 rounded-full overflow-hidden border border-[#F1BCAE]/40 shadow-[0_0_20px_rgba(241,188,174,0.16)] bg-[#0B0B0E]">
+          <img src="/assets/youka-logo.jpg" alt="YOUKA STORE" class="w-full h-full object-cover scale-110" />
+        </div>
+        <div class="leading-tight" dir="ltr">
+          <div class="font-brand text-xl sm:text-2xl tracking-[0.22em] text-[#F1BCAE] font-semibold">YOUKA</div>
+          <div class="text-[10px] tracking-[0.38em] text-[#B8B4B0] -mt-0.5">STORE</div>
+        </div>
+      </a>
+
+      <!-- Desktop Dynamic Nav -->
+      <nav id="headerNav" class="hidden md:flex items-center gap-6 text-sm text-[#D7D5D2] overflow-x-auto"></nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2.5">
+        <button id="btnSearchFocus" title="بحث" class="sh-btn-outline w-10 h-10 flex items-center justify-center rounded-full">
+          <i data-lucide="search" class="w-4 h-4 text-[#D7D5D2]"></i>
+        </button>
+        <button id="btnOpenBag" class="relative sh-btn-outline h-10 px-3.5 rounded-full flex items-center gap-2 text-xs font-medium">
+          <i data-lucide="shopping-bag" class="w-4 h-4 text-[#F1BCAE]"></i>
+          <span class="hidden sm:inline">الحقيبة</span>
+          <span id="bagCount" class="min-w-5 h-5 px-1.5 rounded-full bg-[#F1BCAE] text-[#0B0B0E] text-[11px] font-bold flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="relative overflow-hidden border-b border-white/[0.06]">
+    <!-- Subtle Architectural Rings -->
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-25">
+      <div class="w-[540px] h-[540px] rounded-full border border-[#F1BCAE]/20"></div>
+      <div class="absolute w-[740px] h-[740px] rounded-full border border-[#F1BCAE]/10 border-dashed"></div>
+    </div>
+
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <!-- Copy -->
+      <div class="lg:col-span-7 text-center lg:text-right space-y-5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F1BCAE]/10 border border-[#F1BCAE]/25 text-[#F1BCAE] text-xs font-medium">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span id="heroTagline">أناقة نسائية عصرية بلمسة فاخرة</span>
+        </div>
+
+        <h1 id="heroTitle" class="text-3xl sm:text-5xl font-bold leading-tight tracking-tight text-[#FAF6F2]">
+          تألقي بأسلوبك الخاص
+        </h1>
+
+        <p id="heroSubtitle" class="text-sm sm:text-base text-[#B6B2AE] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+          قطع نسائية مختارة بعناية تجمع بين الرقي والراحة لإطلالة يومية استثنائية.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+          <a href="#catalog" class="sh-btn-primary px-7 py-3 text-sm inline-flex items-center gap-2">
+            <span>تصفحي التشكيلة</span>
+            <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+          </a>
+          <a id="heroWhatsappBtn" href="#" target="_blank" rel="noopener" class="sh-btn-outline px-6 py-3 text-sm inline-flex items-center gap-2">
+            <i data-lucide="message-circle" class="w-4 h-4 text-[#F1BCAE]"></i>
+            <span>اطلبي عبر واتساب</span>
+          </a>
+        </div>
+
+        <!-- Subtle Trust Row -->
+        <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-[#9C9894]">
+          <span class="flex items-center gap-1.5"><i data-lucide="gem" class="w-3.5 h-3.5 text-[#F1BCAE]"></i> خامات منتقاة بعناية</span>
+          <span class="flex items-center gap-1.5"><i data-lucide="truck" class="w-3.5 h-3.5 text-[#F1BCAE]"></i> شحن لجميع المحافظات</span>
+          <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#F1BCAE]"></i> معاينة قبل الاستلام</span>
+        </div>
+      </div>
+
+      <!-- Brand Crest Showcase -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="relative w-64 h-64 sm:w-80 sm:h-80 rounded-3xl p-2 bg-gradient-to-br from-[#F1BCAE]/25 via-white/[0.04] to-transparent shadow-[0_24px_80px_-20px_rgba(241,188,174,0.22)]">
+          <div class="w-full h-full rounded-[20px] overflow-hidden border border-white/10 bg-[#0B0B0E]">
+            <img src="/assets/youka-logo.jpg" alt="YOUKA STORE Brand Emblem" class="w-full h-full object-cover" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catalog & Dynamic Categories -->
+  <main id="catalog" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <!-- Section Header + Controls -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <span class="text-xs uppercase tracking-[0.25em] text-[#F1BCAE] font-brand" dir="ltr">COLLECTIONS</span>
+        <h2 class="text-2xl sm:text-3xl font-bold mt-1">أقسام المتجر</h2>
+        <p id="activeCategoryDesc" class="text-xs sm:text-sm text-muted-foreground mt-1">اختاري القسم المفضل لاستكشاف أحدث القطع</p>
+      </div>
+
+      <!-- Search & Sort -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="relative flex-1 sm:flex-initial">
+          <i data-lucide="search" class="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="searchInput" type="text" placeholder="ابحثي عن قطعة..." class="sh-input w-full sm:w-56 pr-9 pl-3 py-2 text-xs" />
+        </div>
+        <select id="sortSelect" class="sh-input px-3 py-2 text-xs cursor-pointer">
+          <option value="newest">الأحدث</option>
+          <option value="price-asc">السعر: الأقل أولاً</option>
+          <option value="price-desc">السعر: الأعلى أولاً</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Dynamic Category Pills -->
+    <div id="categoryPills" class="flex items-center gap-2.5 overflow-x-auto pb-2"></div>
+
+    <!-- Products Grid -->
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden sh-card p-12 text-center space-y-3">
+      <div class="w-12 h-12 mx-auto rounded-full bg-[#F1BCAE]/10 flex items-center justify-center text-[#F1BCAE]">
+        <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-semibold">لا توجد قطع مطابقة حالياً</h3>
+      <p class="text-xs text-muted-foreground">جربي اختيار قسم آخر أو مسح كلمة البحث.</p>
+    </div>
+  </main>
+
+  <!-- Luxury Footer -->
+  <footer class="border-t border-white/[0.07] bg-[#08080A] mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <img src="/assets/youka-logo.jpg" alt="YOUKA STORE" class="w-10 h-10 rounded-full object-cover border border-[#F1BCAE]/35" />
+        <div>
+          <div class="font-brand text-lg tracking-[0.2em] text-[#F1BCAE]" dir="ltr">YOUKA STORE</div>
+          <div id="footerTagline" class="text-xs text-muted-foreground">أناقة نسائية عصرية بلمسة فاخرة</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a id="footerInstagram" href="#" target="_blank" rel="noopener" class="sh-btn-outline w-9 h-9 rounded-full flex items-center justify-center" title="Instagram">
+          <i data-lucide="instagram" class="w-4 h-4 text-[#F1BCAE]"></i>
+        </a>
+        <a id="footerWhatsapp" href="#" target="_blank" rel="noopener" class="sh-btn-outline w-9 h-9 rounded-full flex items-center justify-center" title="WhatsApp">
+          <i data-lucide="message-circle" class="w-4 h-4 text-[#F1BCAE]"></i>
+        </a>
+      </div>
+
+      <div class="text-xs text-muted-foreground">
+        © <span id="yearSpan"></span> YOUKA STORE. جميع الحقوق محفوظة.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Product Detail Modal (shadcn Dialog) -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="sh-card w-full max-w-3xl max-h-[90vh] overflow-y-auto grid grid-cols-1 md:grid-cols-2 relative shadow-2xl">
+      <button id="closeProductModal" class="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-black/60 border border-white/15 flex items-center justify-center text-white hover:bg-black cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="bg-[#121217] aspect-[3/4] md:aspect-auto md:h-full overflow-hidden">
+        <img id="modalImg" src="" alt="" class="w-full h-full object-cover" />
+      </div>
+
+      <div class="p-6 flex flex-col justify-between gap-5">
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <span id="modalCategory" class="sh-badge bg-white/5 border border-white/10 text-muted-foreground"></span>
+            <span id="modalBadge" class="sh-badge bg-[#F1BCAE]/15 text-[#F1BCAE] border border-[#F1BCAE]/30 hidden"></span>
+          </div>
+
+          <h3 id="modalTitle" class="text-xl font-bold leading-snug"></h3>
+
+          <div class="flex items-baseline gap-3">
+            <span id="modalPrice" class="text-2xl font-bold text-[#F1BCAE]"></span>
+            <span id="modalOldPrice" class="text-sm text-muted-foreground line-through hidden"></span>
+          </div>
+
+          <p id="modalDesc" class="text-xs sm:text-sm text-[#B8B4B0] leading-relaxed"></p>
+
+          <!-- Sizes -->
+          <div id="modalSizesWrap" class="space-y-2">
+            <div class="text-xs font-semibold text-[#D7D5D2]">اختاري المقاس:</div>
+            <div id="modalSizes" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Colors -->
+          <div id="modalColorsWrap" class="space-y-2 hidden">
+            <div class="text-xs font-semibold text-[#D7D5D2]">اختاري اللون:</div>
+            <div id="modalColors" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-3 border-t border-white/10">
+          <button id="btnAddToBag" class="w-full sh-btn-primary py-3 text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span>أضيفي إلى الحقيبة</span>
+          </button>
+          <button id="btnQuickWhatsapp" class="w-full sh-btn-outline py-2.5 text-xs flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="message-circle" class="w-4 h-4 text-[#F1BCAE]"></i>
+            <span>اطلبي هذه القطعة مباشرة عبر واتساب</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shopping Bag Drawer (shadcn Sheet) -->
+  <div id="bagDrawer" class="fixed inset-0 z-50 hidden">
+    <div id="bagBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="absolute top-0 left-0 h-full w-full max-w-md bg-[#0E0E12] border-r border-white/10 shadow-2xl flex flex-col">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-[#F1BCAE]"></i>
+          <h3 class="font-bold text-base">حقيبة التسوق</h3>
+        </div>
+        <button id="closeBagDrawer" class="sh-btn-outline w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="bagItems" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+      <div class="p-5 border-t border-white/10 space-y-4 bg-[#0B0B0E]">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-muted-foreground">الإجمالي</span>
+          <span id="bagTotal" class="text-lg font-bold text-[#F1BCAE]">0 ج.م</span>
+        </div>
+        <button id="btnCheckoutWhatsapp" class="w-full sh-btn-primary py-3 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>إتمام الطلب عبر واتساب</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#18181F] border border-[#F1BCAE]/40 text-xs font-medium shadow-2xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#F1BCAE]"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    const FALLBACK_IMG = '/assets/youka-logo.jpg';
+    let storeData = { settings: {}, categories: [], products: [] };
+    let activeCategoryId = 'all';
+    let searchQuery = '';
+    let sortMode = 'newest';
+    let currentModalProduct = null;
+    let selectedSize = '';
+    let selectedColor = '';
+    let bag = JSON.parse(localStorage.getItem('youka_bag') || '[]');
+
+    document.getElementById('yearSpan').textContent = new Date().getFullYear();
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 2600);
+    }
+
+    function formatPrice(num) {
+      const curr = storeData.settings.currency || 'ج.م';
+      return `${Number(num).toLocaleString('ar-EG')} ${curr}`;
+    }
+
+    function getCategoryName(catId) {
+      const c = storeData.categories.find(x => x.id === catId);
+      return c ? c.name : '';
+    }
+
+    function saveBag() {
+      localStorage.setItem('youka_bag', JSON.stringify(bag));
+      renderBag();
+    }
+
+    function whatsappUrl(message) {
+      const phone = (storeData.settings.whatsapp || '').replace(/[^\d]/g, '');
+      return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    }
+
+    function renderSettings() {
+      const s = storeData.settings;
+      if (s.announcement) document.getElementById('announcementBar').textContent = s.announcement;
+      if (s.tagline) {
+        document.getElementById('heroTagline').textContent = s.tagline;
+        document.getElementById('footerTagline').textContent = s.tagline;
+      }
+      if (s.heroTitle) document.getElementById('heroTitle').textContent = s.heroTitle;
+      if (s.heroSubtitle) document.getElementById('heroSubtitle').textContent = s.heroSubtitle;
+
+      const waLink = whatsappUrl(`أهلاً YOUKA STORE، حابة أستفسر عن التشكيلة المتاحة.`);
+      document.getElementById('heroWhatsappBtn').href = waLink;
+      document.getElementById('footerWhatsapp').href = waLink;
+      if (s.instagram) document.getElementById('footerInstagram').href = s.instagram;
+    }
+
+    function renderCategories() {
+      const nav = document.getElementById('headerNav');
+      const pills = document.getElementById('categoryPills');
+      nav.innerHTML = '';
+      pills.innerHTML = '';
+
+      const allCount = storeData.products.length;
+      const allBtn = document.createElement('button');
+      allBtn.className = 'cat-pill sh-btn-outline px-4 py-2 rounded-full text-xs whitespace-nowrap cursor-pointer flex items-center gap-1.5';
+      allBtn.dataset.active = String(activeCategoryId === 'all');
+      allBtn.innerHTML = `<span>الكل</span><span class="opacity-70">(${allCount})</span>`;
+      allBtn.onclick = () => selectCategory('all');
+      pills.appendChild(allBtn);
+
+      storeData.categories.forEach(cat => {
+        const count = storeData.products.filter(p => p.categoryId === cat.id).length;
+
+        const navLink = document.createElement('a');
+        navLink.href = '#catalog';
+        navLink.className = `whitespace-nowrap hover:text-[#F1BCAE] transition ${activeCategoryId === cat.id ? 'text-[#F1BCAE] font-semibold' : ''}`;
+        navLink.textContent = cat.name;
+        navLink.onclick = () => selectCategory(cat.id);
+        nav.appendChild(navLink);
+
+        const pill = document.createElement('button');
+        pill.className = 'cat-pill sh-btn-outline px-4 py-2 rounded-full text-xs whitespace-nowrap cursor-pointer flex items-center gap-1.5';
+        pill.dataset.active = String(activeCategoryId === cat.id);
+        pill.innerHTML = `<span>${cat.name}</span><span class="opacity-70">(${count})</span>`;
+        pill.onclick = () => selectCategory(cat.id);
+        pills.appendChild(pill);
+      });
+
+      const activeCat = storeData.categories.find(c => c.id === activeCategoryId);
+      document.getElementById('activeCategoryDesc').textContent = activeCat
+        ? (activeCat.subtitle || `استعرضي أحدث قطع قسم ${activeCat.name}`)
+        : 'اختاري القسم المفضل لاستكشاف أحدث القطع';
+    }
+
+    function selectCategory(catId) {
+      activeCategoryId = catId;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      const empty = document.getElementById('emptyState');
+      let list = [...storeData.products];
+
+      if (activeCategoryId !== 'all') {
+        list = list.filter(p => p.categoryId === activeCategoryId);
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        list = list.filter(p =>
+          (p.name || '').toLowerCase().includes(q) ||
+          (p.description || '').toLowerCase().includes(q) ||
+          getCategoryName(p.categoryId).toLowerCase().includes(q)
+        );
+      }
+
+      if (sortMode === 'price-asc') list.sort((a, b) => a.price - b.price);
+      else if (sortMode === 'price-desc') list.sort((a, b) => b.price - a.price);
+      else list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      grid.innerHTML = '';
+      if (!list.length) {
+        empty.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+      empty.classList.add('hidden');
+
+      list.forEach(prod => {
+        const card = document.createElement('article');
+        card.className = 'product-card sh-card overflow-hidden flex flex-col group cursor-pointer hover:border-[#F1BCAE]/40 transition';
+        card.onclick = () => openProductModal(prod);
+
+        const imgSrc = prod.image || FALLBACK_IMG;
+        const badgeHtml = !prod.inStock
+          ? `<span class="sh-badge bg-black/75 text-zinc-300 border border-white/15 backdrop-blur-md">نفذت الكمية</span>`
+          : (prod.badge ? `<span class="sh-badge bg-[#0B0B0E]/80 text-[#F1BCAE] border border-[#F1BCAE]/40 backdrop-blur-md">${prod.badge}</span>` : '');
+
+        const sizesHtml = (prod.sizes || []).slice(0, 4).map(sz =>
+          `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/10 text-muted-foreground">${sz}</span>`
+        ).join('');
+
+        card.innerHTML = `
+          <div class="relative aspect-[3/4] bg-[#121218] overflow-hidden">
+            <img src="${imgSrc}" alt="${prod.name}" onerror="this.src='${FALLBACK_IMG}'" class="product-card-img w-full h-full object-cover" />
+            <div class="absolute top-3 right-3 flex flex-wrap gap-1.5">${badgeHtml}</div>
+            <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition flex justify-center">
+              <span class="sh-btn-primary px-4 py-1.5 text-xs inline-flex items-center gap-1.5">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                عرض التفاصيل
+              </span>
+            </div>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-[11px] text-[#F1BCAE]/80 mb-1">${getCategoryName(prod.categoryId)}</div>
+              <h3 class="text-sm font-semibold leading-snug line-clamp-2 group-hover:text-[#F1BCAE] transition">${prod.name}</h3>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap gap-1">${sizesHtml}</div>
+              <div class="flex items-baseline justify-between pt-2 border-t border-white/[0.06]">
+                <div class="flex items-baseline gap-2">
+                  <span class="text-base font-bold text-[#F1BCAE]">${formatPrice(prod.price)}</span>
+                  ${prod.oldPrice ? `<span class="text-xs text-muted-foreground line-through">${formatPrice(prod.oldPrice)}</span>` : ''}
+                </div>
+                <span class="w-8 h-8 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#F1BCAE] group-hover:bg-[#F1BCAE] group-hover:text-[#0B0B0E] transition">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function openProductModal(prod) {
+      currentModalProduct = prod;
+      selectedSize = (prod.sizes && prod.sizes[0]) || '';
+      selectedColor = (prod.colors && prod.colors[0]) || '';
+
+      document.getElementById('modalImg').src = prod.image || FALLBACK_IMG;
+      document.getElementById('modalImg').onerror = function() { this.src = FALLBACK_IMG; };
+      document.getElementById('modalCategory').textContent = getCategoryName(prod.categoryId);
+
+      const badgeEl = document.getElementById('modalBadge');
+      if (prod.badge) {
+        badgeEl.textContent = prod.badge;
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+
+      document.getElementById('modalTitle').textContent = prod.name;
+      document.getElementById('modalPrice').textContent = formatPrice(prod.price);
+      const oldEl = document.getElementById('modalOldPrice');
+      if (prod.oldPrice) {
+        oldEl.textContent = formatPrice(prod.oldPrice);
+        oldEl.classList.remove('hidden');
+      } else {
+        oldEl.classList.add('hidden');
+      }
+      document.getElementById('modalDesc').textContent = prod.description || 'قطعة أنيقة من تشكيلة YOUKA STORE.';
+
+      renderModalOptions();
+
+      const addBtn = document.getElementById('btnAddToBag');
+      addBtn.disabled = !prod.inStock;
+      addBtn.querySelector('span').textContent = prod.inStock ? 'أضيفي إلى الحقيبة' : 'نفذت الكمية حالياً';
+
+      const modal = document.getElementById('productModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function renderModalOptions() {
+      const sizesEl = document.getElementById('modalSizes');
+      const sizesWrap = document.getElementById('modalSizesWrap');
+      sizesEl.innerHTML = '';
+      if (currentModalProduct.sizes && currentModalProduct.sizes.length) {
+        sizesWrap.classList.remove('hidden');
+        currentModalProduct.sizes.forEach(sz => {
+          const btn = document.createElement('button');
+          const active = sz === selectedSize;
+          btn.className = `px-3 py-1.5 rounded-lg text-xs border cursor-pointer transition ${active ? 'bg-[#F1BCAE] text-[#0B0B0E] border-[#F1BCAE] font-bold' : 'bg-white/[0.03] border-white/15 hover:border-[#F1BCAE]/50'}`;
+          btn.textContent = sz;
+          btn.onclick = () => { selectedSize = sz; renderModalOptions(); };
+          sizesEl.appendChild(btn);
+        });
+      } else {
+        sizesWrap.classList.add('hidden');
+      }
+
+      const colorsEl = document.getElementById('modalColors');
+      const colorsWrap = document.getElementById('modalColorsWrap');
+      colorsEl.innerHTML = '';
+      if (currentModalProduct.colors && currentModalProduct.colors.length) {
+        colorsWrap.classList.remove('hidden');
+        currentModalProduct.colors.forEach(col => {
+          const btn = document.createElement('button');
+          const active = col === selectedColor;
+          btn.className = `px-3 py-1.5 rounded-lg text-xs border cursor-pointer transition ${active ? 'bg-[#F1BCAE] text-[#0B0B0E] border-[#F1BCAE] font-bold' : 'bg-white/[0.03] border-white/15 hover:border-[#F1BCAE]/50'}`;
+          btn.textContent = col;
+          btn.onclick = () => { selectedColor = col; renderModalOptions(); };
+          colorsEl.appendChild(btn);
+        });
+      } else {
+        colorsWrap.classList.add('hidden');
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('productModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderBag() {
+      const count = bag.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('bagCount').textContent = count;
+
+      const wrap = document.getElementById('bagItems');
+      const checkoutBtn = document.getElementById('btnCheckoutWhatsapp');
+      wrap.innerHTML = '';
+
+      if (!bag.length) {
+        wrap.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center text-muted-foreground space-y-2 py-12">
+            <i data-lucide="shopping-bag" class="w-10 h-10 opacity-30"></i>
+            <p class="text-sm">حقيبة التسوق فارغة حالياً</p>
+          </div>
+        `;
+        document.getElementById('bagTotal').textContent = formatPrice(0);
+        checkoutBtn.disabled = true;
+        lucide.createIcons();
+        return;
+      }
+
+      checkoutBtn.disabled = false;
+      let total = 0;
+
+      bag.forEach((item, idx) => {
+        total += item.price * item.qty;
+        const row = document.createElement('div');
+        row.className = 'sh-card p-3 flex items-center gap-3';
+        row.innerHTML = `
+          <img src="${item.image || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" class="w-16 h-20 rounded-lg object-cover bg-[#14141A] shrink-0" />
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="text-xs font-semibold truncate">${item.name}</div>
+            <div class="text-[11px] text-muted-foreground">
+              ${item.size ? `المقاس: ${item.size}` : ''} ${item.color ? `• اللون: ${item.color}` : ''}
+            </div>
+            <div class="text-xs font-bold text-[#F1BCAE]">${formatPrice(item.price)}</div>
+            <div class="flex items-center gap-2 pt-1">
+              <button data-dec="${idx}" class="w-6 h-6 rounded bg-white/5 border border-white/10 text-xs cursor-pointer">-</button>
+              <span class="text-xs font-medium w-4 text-center">${item.qty}</span>
+              <button data-inc="${idx}" class="w-6 h-6 rounded bg-white/5 border border-white/10 text-xs cursor-pointer">+</button>
+              <button data-rem="${idx}" class="mr-auto text-xs text-red-400 hover:underline cursor-pointer">حذف</button>
+            </div>
+          </div>
+        `;
+        wrap.appendChild(row);
+      });
+
+      document.getElementById('bagTotal').textContent = formatPrice(total);
+
+      wrap.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { bag[b.dataset.inc].qty++; saveBag(); });
+      wrap.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.dec);
+        if (bag[i].qty > 1) bag[i].qty--;
+        else bag.splice(i, 1);
+        saveBag();
+      });
+      wrap.querySelectorAll('[data-rem]').forEach(b => b.onclick = () => { bag.splice(Number(b.dataset.rem), 1); saveBag(); });
+      lucide.createIcons();
+    }
+
+    // Event bindings
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      sortMode = e.target.value;
+      renderProducts();
+    });
+    document.getElementById('btnSearchFocus').onclick = () => {
+      document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => document.getElementById('searchInput').focus(), 400);
+    };
+    document.getElementById('closeProductModal').onclick = closeModal;
+    document.getElementById('productModal').addEventListener('click', e => {
+      if (e.target.id === 'productModal') closeModal();
+    });
+
+    document.getElementById('btnAddToBag').onclick = () => {
+      if (!currentModalProduct || !currentModalProduct.inStock) return;
+      const existing = bag.find(i => i.id === currentModalProduct.id && i.size === selectedSize && i.color === selectedColor);
+      if (existing) existing.qty++;
+      else {
+        bag.push({
+          id: currentModalProduct.id,
+          name: currentModalProduct.name,
+          price: currentModalProduct.price,
+          image: currentModalProduct.image,
+          size: selectedSize,
+          color: selectedColor,
+          qty: 1,
+        });
+      }
+      saveBag();
+      closeModal();
+      showToast('تمت إضافة القطعة إلى الحقيبة');
+    };
+
+    document.getElementById('btnQuickWhatsapp').onclick = () => {
+      if (!currentModalProduct) return;
+      const msg = `مرحباً YOUKA STORE 🌸\nأريد طلب القطعة التالية:\n• ${currentModalProduct.name}\n• المقاس: ${selectedSize || 'غير محدد'}\n• اللون: ${selectedColor || 'غير محدد'}\n• السعر: ${formatPrice(currentModalProduct.price)}`;
+      window.open(whatsappUrl(msg), '_blank');
+    };
+
+    document.getElementById('btnOpenBag').onclick = () => {
+      document.getElementById('bagDrawer').classList.remove('hidden');
+      renderBag();
+    };
+    document.getElementById('closeBagDrawer').onclick = () => document.getElementById('bagDrawer').classList.add('hidden');
+    document.getElementById('bagBackdrop').onclick = () => document.getElementById('bagDrawer').classList.add('hidden');
+
+    document.getElementById('btnCheckoutWhatsapp').onclick = () => {
+      if (!bag.length) return;
+      const lines = bag.map((i, idx) =>
+        `${idx + 1}. ${i.name} (${i.size || '-'} / ${i.color || '-'}) × ${i.qty} = ${formatPrice(i.price * i.qty)}`
+      );
+      const total = bag.reduce((s, i) => s + i.price * i.qty, 0);
+      const msg = `مرحباً YOUKA STORE 🌸\nطلبي الجديد:\n${lines.join('\n')}\n\nالإجمالي: ${formatPrice(total)}`;
+      window.open(whatsappUrl(msg), '_blank');
+    };
+
+    async function loadStore() {
+      try {
+        const res = await fetch('/api/store');
+        storeData = await res.json();
+        renderSettings();
+        renderCategories();
+        renderProducts();
+        renderBag();
+        lucide.createIcons();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    loadStore();
+  </script>
+</body>
+</html>

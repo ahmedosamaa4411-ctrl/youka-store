@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YOUKA STORE — لوحة تحكم الأدمن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            border: 'hsl(var(--border))',
+            background: 'hsl(var(--background))',
+            foreground: 'hsl(var(--foreground))',
+            primary: { DEFAULT: 'hsl(var(--primary))', foreground: 'hsl(var(--primary-foreground))' },
+            secondary: { DEFAULT: 'hsl(var(--secondary))', foreground: 'hsl(var(--secondary-foreground))' },
+            muted: { DEFAULT: 'hsl(var(--muted))', foreground: 'hsl(var(--muted-foreground))' },
+            card: { DEFAULT: 'hsl(var(--card))', foreground: 'hsl(var(--card-foreground))' },
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/assets/shadcn-theme.css" />
+  <style>
+    .tab-btn[data-active="true"] {
+      background: linear-gradient(135deg, #F6CFC4 0%, #E6B1A2 100%);
+      color: #0B0B0E;
+      font-weight: 700;
+    }
+    .size-chip[data-selected="true"] {
+      background: #F1BCAE;
+      color: #0B0B0E;
+      border-color: #F1BCAE;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="youka-velvet-bg min-h-screen antialiased">
+  <!-- Login Gate -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="sh-card w-full max-w-sm p-7 space-y-6 shadow-2xl">
+      <div class="flex flex-col items-center text-center space-y-3">
+        <div class="w-20 h-20 rounded-2xl overflow-hidden border border-[#F1BCAE]/40 shadow-[0_0_30px_rgba(241,188,174,0.18)]">
+          <img src="/assets/youka-logo.jpg" alt="YOUKA STORE" class="w-full h-full object-cover" />
+        </div>
+        <div>
+          <h1 class="font-brand text-2xl tracking-[0.22em] text-[#F1BCAE]" dir="ltr">YOUKA ADMIN</h1>
+          <p class="text-xs text-muted-foreground mt-1">لوحة إدارة الأقسام والمنتجات والأسعار</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div class="space-y-1.5">
+          <label class="text-xs font-medium text-[#D7D5D2] block">كلمة المرور</label>
+          <input id="pinInput" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required class="sh-input w-full px-3.5 py-2.5 text-sm text-center" />
+        </div>
+        <p id="loginError" class="hidden text-xs text-red-400 text-center"></p>
+        <button type="submit" class="w-full sh-btn-primary py-2.5 text-sm flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="lock-open" class="w-4 h-4"></i>
+          <span>دخول لوحة التحكم</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Admin App -->
+  <div id="adminApp" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#0B0B0E]/85 border-b border-white/[0.08]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="/assets/youka-logo.jpg" alt="YOUKA" class="w-10 h-10 rounded-full object-cover border border-[#F1BCAE]/40" />
+          <div>
+            <div class="font-brand text-lg tracking-[0.2em] text-[#F1BCAE] font-semibold" dir="ltr">YOUKA ADMIN</div>
+            <div class="text-[11px] text-muted-foreground">إدارة المتجر الحريمي</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnCopyStoreLink" class="sh-btn-outline px-3 py-2 text-xs flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-[#F1BCAE]"></i>
+            <span>نسخ لينك العملاء</span>
+          </button>
+          <a href="/" target="_blank" class="sh-btn-outline px-3 py-2 text-xs flex items-center gap-1.5">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#F1BCAE]"></i>
+            <span>معاينة المتجر</span>
+          </a>
+          <button id="btnLogout" class="sh-btn-outline px-3 py-2 text-xs flex items-center gap-1.5 text-red-300 hover:border-red-400/50 cursor-pointer">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>خروج</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6 flex-1">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="sh-card p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-muted-foreground">الأقسام</div>
+            <div id="kpiCats" class="text-2xl font-bold mt-1 text-[#F1BCAE]">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-[#F1BCAE]/10 flex items-center justify-center text-[#F1BCAE]">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="sh-card p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-muted-foreground">إجمالي المنتجات</div>
+            <div id="kpiProds" class="text-2xl font-bold mt-1">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-[#D7D5D2]">
+            <i data-lucide="shirt" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="sh-card p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-muted-foreground">متوفر للعرض</div>
+            <div id="kpiStock" class="text-2xl font-bold mt-1 text-emerald-400">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="sh-card p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-muted-foreground">قطع عليها خصم</div>
+            <div id="kpiSale" class="text-2xl font-bold mt-1 text-amber-300">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-300">
+            <i data-lucide="tag" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
+        <div class="inline-flex p-1 rounded-xl bg-[#111116] border border-white/[0.08] gap-1">
+          <button data-tab="products" data-active="true" class="tab-btn px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="package" class="w-3.5 h-3.5"></i>
+            <span>المنتجات</span>
+          </button>
+          <button data-tab="categories" data-active="false" class="tab-btn px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+            <span>الأقسام</span>
+          </button>
+          <button data-tab="settings" data-active="false" class="tab-btn px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+            <span>إعدادات المتجر</span>
+          </button>
+        </div>
+
+        <button id="btnOpenAddProduct" class="sh-btn-primary px-4 py-2.5 text-xs flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>إضافة منتج جديد</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: PRODUCTS -->
+      <section id="tab-products" class="space-y-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="relative flex-1 min-w-[200px] max-w-xs">
+            <i data-lucide="search" class="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2"></i>
+            <input id="adminSearch" type="text" placeholder="بحث في المنتجات..." class="sh-input w-full pr-9 pl-3 py-2 text-xs" />
+          </div>
+          <select id="adminCatFilter" class="sh-input px-3 py-2 text-xs cursor-pointer">
+            <option value="all">كل الأقسام</option>
+          </select>
+        </div>
+
+        <div id="adminProductsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 2: CATEGORIES -->
+      <section id="tab-categories" class="hidden space-y-5">
+        <form id="addCategoryForm" class="sh-card p-5 space-y-4">
+          <div class="flex items-center gap-2 text-sm font-semibold">
+            <i data-lucide="folder-plus" class="w-4 h-4 text-[#F1BCAE]"></i>
+            <span>إنشاء قسم جديد (مثل: سويت شيرت، دريسات، بليزرات...)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <input id="newCatName" type="text" required placeholder="اسم القسم (مثال: سويت شيرت)" class="sh-input sm:col-span-4 px-3.5 py-2.5 text-xs" />
+            <input id="newCatSub" type="text" placeholder="وصف مختصر للقسم (اختياري)" class="sh-input sm:col-span-5 px-3.5 py-2.5 text-xs" />
+            <button type="submit" class="sh-btn-primary sm:col-span-3 py-2.5 text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>إضافة القسم</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="adminCategoriesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: SETTINGS -->
+      <section id="tab-settings" class="hidden">
+        <form id="settingsForm" class="sh-card p-6 max-w-2xl space-y-4">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#F1BCAE]"></i>
+            <span>إعدادات واجهة العملاء والطلبات</span>
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs text-muted-foreground">رقم واتساب لاستقبال الطلبات (بكود الدولة)</label>
+              <input id="setWhatsapp" type="text" placeholder="2010xxxxxxxx" dir="ltr" class="sh-input w-full px-3 py-2 text-xs text-left" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs text-muted-foreground">العملة</label>
+              <input id="setCurrency" type="text" placeholder="ج.م" class="sh-input w-full px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs text-muted-foreground">الشريط العلوي (إعلان سريع للعملاء)</label>
+            <input id="setAnnouncement" type="text" class="sh-input w-full px-3 py-2 text-xs" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs text-muted-foreground">عنوان الهيرو الرئيسي</label>
+            <input id="setHeroTitle" type="text" class="sh-input w-full px-3 py-2 text-xs" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs text-muted-foreground">الوصف تحت العنوان</label>
+            <textarea id="setHeroSubtitle" rows="2" class="sh-input w-full px-3 py-2 text-xs"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs text-muted-foreground">رابط إنستجرام</label>
+              <input id="setInstagram" type="url" dir="ltr" placeholder="https://instagram.com/..." class="sh-input w-full px-3 py-2 text-xs text-left" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs text-muted-foreground">تغيير كلمة مرور الأدمن (اتركها فارغة للإبقاء عليها)</label>
+              <input id="setAdminPin" type="password" placeholder="كلمة مرور جديدة..." class="sh-input w-full px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" class="sh-btn-primary px-6 py-2.5 text-xs inline-flex items-center gap-2 cursor-pointer">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>حفظ الإعدادات</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add/Edit Product Dialog -->
+  <div id="prodDialog" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="sh-card w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 id="prodDialogTitle" class="text-base font-bold">إضافة منتج جديد</h3>
+        <button id="closeProdDialog" class="sh-btn-outline w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="productForm" class="space-y-4">
+        <input id="prodId" type="hidden" />
+
+        <!-- Image Upload + Preview -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+          <div class="sm:col-span-4">
+            <div class="aspect-[3/4] rounded-xl overflow-hidden bg-[#13131A] border border-white/10 flex items-center justify-center">
+              <img id="prodImgPreview" src="/assets/youka-logo.jpg" class="w-full h-full object-cover" />
+            </div>
+          </div>
+          <div class="sm:col-span-8 space-y-3">
+            <label class="block border border-dashed border-[#F1BCAE]/40 hover:border-[#F1BCAE] rounded-xl p-4 text-center cursor-pointer bg-[#F1BCAE]/[0.03] transition">
+              <input id="prodFileInput" type="file" accept="image/*" class="hidden" />
+              <i data-lucide="upload-cloud" class="w-6 h-6 mx-auto text-[#F1BCAE] mb-1.5"></i>
+              <div class="text-xs font-semibold">اضغطي لرفع صورة المنتج من جهازك</div>
+              <div id="uploadStatus" class="text-[11px] text-muted-foreground mt-0.5">JPG, PNG, WEBP — حتى 8 ميجابايت</div>
+            </label>
+            <div class="space-y-1">
+              <label class="text-[11px] text-muted-foreground">أو الصقي رابط صورة مباشر:</label>
+              <input id="prodImageUrl" type="text" dir="ltr" placeholder="https://... أو /uploads/..." class="sh-input w-full px-3 py-2 text-xs text-left" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="space-y-1">
+            <label class="text-xs text-muted-foreground">اسم القطعة *</label>
+            <input id="prodName" type="text" required placeholder="مثال: سويت شيرت أوفر سايز روز" class="sh-input w-full px-3 py-2 text-xs" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs text-muted-foreground">القسم *</label>
+            <select id="prodCategory" required class="sh-input w-full px-3 py-2 text-xs cursor-pointer"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="space-y-1">
+            <label class="text-xs text-muted-foreground">السعر الحالي *</label>
+            <input id="prodPrice" type="number" min="0" step="1" required placeholder="850" class="sh-input w-full px-3 py-2 text-xs" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs text-muted-foreground">السعر قبل الخصم (اختياري)</label>
+            <input id="prodOldPrice" type="number" min="0" step="1" placeholder="1050" class="sh-input w-full px-3 py-2 text-xs" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs text-muted-foreground">شارة مميزة</label>
+            <select id="prodBadge" class="sh-input w-full px-3 py-2 text-xs cursor-pointer">
+              <option value="">بدون</option>
+              <option value="جديد">جديد</option>
+              <option value="الأكثر مبيعاً">الأكثر مبيعاً</option>
+              <option value="خصم">خصم</option>
+              <option value="كمية محدودة">كمية محدودة</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs text-muted-foreground">المقاسات المتاحة:</label>
+          <div id="sizeChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs text-muted-foreground">الألوان المتاحة (افصلي بينهم بفاصلة)</label>
+          <input id="prodColors" type="text" placeholder="روز باودر, أسود, أوف وايت" class="sh-input w-full px-3 py-2 text-xs" />
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs text-muted-foreground">وصف القطعة</label>
+          <textarea id="prodDesc" rows="2" placeholder="الخامة، القصة، تفاصيل مميزة..." class="sh-input w-full px-3 py-2 text-xs"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs cursor-pointer">
+            <input id="prodInStock" type="checkbox" checked class="w-4 h-4 accent-[#F1BCAE]" />
+            <span>متوفر حالياً</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs cursor-pointer">
+            <input id="prodFeatured" type="checkbox" class="w-4 h-4 accent-[#F1BCAE]" />
+            <span>قطعة مميزة</span>
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-white/10">
+          <button type="button" id="cancelProdDialog" class="sh-btn-outline px-4 py-2 text-xs cursor-pointer">إلغاء</button>
+          <button type="submit" class="sh-btn-primary px-6 py-2 text-xs flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>حفظ المنتج</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-[#18181F] border border-[#F1BCAE]/40 text-xs font-medium shadow-2xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#F1BCAE]"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    const ALL_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One Size'];
+    let adminToken = sessionStorage.getItem('youka_admin_token') || '';
+    let storeData = { settings: {}, categories: [], products: [] };
+    let selectedSizes = ['S', 'M', 'L', 'XL'];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2600);
+    }
+
+    async function api(url, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (adminToken) headers['X-Admin-Token'] = adminToken;
+      const res = await fetch(url, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        adminToken = '';
+        sessionStorage.removeItem('youka_admin_token');
+        showLogin();
+        throw new Error(data.error || 'انتهت الجلسة');
+      }
+      if (!res.ok) throw new Error(data.error || 'حدث خطأ');
+      return data;
+    }
+
+    function showLogin() {
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('adminApp').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function showDashboard() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('adminApp').classList.remove('hidden');
+      loadStore();
+    }
+
+    async function loadStore() {
+      const res = await fetch('/api/store');
+      storeData = await res.json();
+      renderKPIs();
+      renderCategoryOptions();
+      renderCategoriesList();
+      renderProductsList();
+      fillSettingsForm();
+      lucide.createIcons();
+    }
+
+    function renderKPIs() {
+      document.getElementById('kpiCats').textContent = storeData.categories.length;
+      document.getElementById('kpiProds').textContent = storeData.products.length;
+      document.getElementById('kpiStock').textContent = storeData.products.filter(p => p.inStock).length;
+      document.getElementById('kpiSale').textContent = storeData.products.filter(p => p.oldPrice && p.oldPrice > p.price).length;
+    }
+
+    function getCatName(id) {
+      const c = storeData.categories.find(x => x.id === id);
+      return c ? c.name : 'بدون قسم';
+    }
+
+    function renderCategoryOptions() {
+      const filter = document.getElementById('adminCatFilter');
+      const prev = filter.value;
+      filter.innerHTML = '<option value="all">كل الأقسام</option>';
+
+      const modalSel = document.getElementById('prodCategory');
+      modalSel.innerHTML = '';
+
+      storeData.categories.forEach(c => {
+        filter.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+        modalSel.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+      });
+      if ([...filter.options].some(o => o.value === prev)) filter.value = prev;
+    }
+
+    function renderProductsList() {
+      const wrap = document.getElementById('adminProductsList');
+      const q = document.getElementById('adminSearch').value.trim().toLowerCase();
+      const cat = document.getElementById('adminCatFilter').value;
+
+      let list = [...storeData.products];
+      if (cat !== 'all') list = list.filter(p => p.categoryId === cat);
+      if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || getCatName(p.categoryId).toLowerCase().includes(q));
+
+      wrap.innerHTML = '';
+      if (!list.length) {
+        wrap.innerHTML = `<div class="col-span-full sh-card p-10 text-center text-xs text-muted-foreground">لا توجد منتجات بعد — اضغطي "إضافة منتج جديد" للبدء.</div>`;
+        return;
+      }
+
+      const curr = storeData.settings.currency || 'ج.م';
+      list.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'sh-card p-3.5 flex gap-3.5 items-start';
+        card.innerHTML = `
+          <img src="${p.image || '/assets/youka-logo.jpg'}" onerror="this.src='/assets/youka-logo.jpg'" class="w-20 h-26 aspect-[3/4] rounded-lg object-cover bg-[#13131A] shrink-0" />
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-[#F1BCAE]">${getCatName(p.categoryId)}</span>
+              <span class="sh-badge text-[10px] ${p.inStock ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300'}">${p.inStock ? 'متوفر' : 'نفذت'}</span>
+            </div>
+            <div class="text-xs font-bold truncate">${p.name}</div>
+            <div class="text-xs font-bold text-[#F1BCAE]">
+              ${Number(p.price).toLocaleString('ar-EG')} ${curr}
+              ${p.oldPrice ? `<span class="text-[11px] text-muted-foreground line-through mr-1">${Number(p.oldPrice).toLocaleString('ar-EG')}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 pt-2">
+              <button data-edit="${p.id}" class="sh-btn-outline px-2.5 py-1 text-[11px] flex items-center gap-1 cursor-pointer">
+                <i data-lucide="pencil" class="w-3 h-3"></i> تعديل
+              </button>
+              <button data-del="${p.id}" class="sh-btn-outline px-2.5 py-1 text-[11px] text-red-300 hover:border-red-400/50 flex items-center gap-1 cursor-pointer">
+                <i data-lucide="trash-2" class="w-3 h-3"></i> حذف
+              </button>
+            </div>
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
+
+      wrap.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+        const prod = storeData.products.find(x => x.id === b.dataset.edit);
+        if (prod) openProdDialog(prod);
+      });
+      wrap.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+        if (!confirm('حذف هذا المنتج نهائياً؟')) return;
+        await api(`/api/admin/products/${b.dataset.del}`, { method: 'DELETE' });
+        showToast('تم حذف المنتج');
+        loadStore();
+      });
+      lucide.createIcons();
+    }
+
+    function renderCategoriesList() {
+      const wrap = document.getElementById('adminCategoriesList');
+      wrap.innerHTML = '';
+      storeData.categories.forEach(c => {
+        const count = storeData.products.filter(p => p.categoryId === c.id).length;
+        const card = document.createElement('div');
+        card.className = 'sh-card p-4 flex items-center justify-between gap-3';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-sm font-bold truncate">${c.name}</div>
+            <div class="text-[11px] text-muted-foreground truncate mt-0.5">${c.subtitle || 'بدون وصف'}</div>
+            <div class="text-[11px] text-[#F1BCAE] mt-1.5">${count} منتج</div>
+          </div>
+          <button data-delcat="${c.id}" class="sh-btn-outline w-9 h-9 rounded-lg flex items-center justify-center text-red-300 hover:border-red-400/50 shrink-0 cursor-pointer" title="حذف القسم">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        `;
+        wrap.appendChild(card);
+      });
+
+      wrap.querySelectorAll('[data-delcat]').forEach(b => b.onclick = async () => {
+        if (!confirm('حذف هذا القسم سيحذف المنتجات المرتبطة به أيضاً. هل أنتِ متأكدة؟')) return;
+        await api(`/api/admin/categories/${b.dataset.delcat}`, { method: 'DELETE' });
+        showToast('تم حذف القسم');
+        loadStore();
+      });
+      lucide.createIcons();
+    }
+
+    function fillSettingsForm() {
+      const s = storeData.settings;
+      document.getElementById('setWhatsapp').value = s.whatsapp || '';
+      document.getElementById('setCurrency').value = s.currency || 'ج.م';
+      document.getElementById('setAnnouncement').value = s.announcement || '';
+      document.getElementById('setHeroTitle').value = s.heroTitle || '';
+      document.getElementById('setHeroSubtitle').value = s.heroSubtitle || '';
+      document.getElementById('setInstagram').value = s.instagram || '';
+      document.getElementById('setAdminPin').value = '';
+    }
+
+    function renderSizeChips() {
+      const wrap = document.getElementById('sizeChips');
+      wrap.innerHTML = '';
+      ALL_SIZES.forEach(sz => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'size-chip sh-btn-outline px-3 py-1 text-xs cursor-pointer';
+        btn.dataset.selected = String(selectedSizes.includes(sz));
+        btn.textContent = sz;
+        btn.onclick = () => {
+          if (selectedSizes.includes(sz)) selectedSizes = selectedSizes.filter(x => x !== sz);
+          else selectedSizes.push(sz);
+          renderSizeChips();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function openProdDialog(prod = null) {
+      if (!storeData.categories.length) {
+        showToast('أنشئي قسماً واحداً على الأقل أولاً من تبويب الأقسام');
+        return;
+      }
+      document.getElementById('prodDialogTitle').textContent = prod ? 'تعديل المنتج' : 'إضافة منتج جديد';
+      document.getElementById('prodId').value = prod ? prod.id : '';
+      document.getElementById('prodName').value = prod ? prod.name : '';
+      document.getElementById('prodCategory').value = prod ? prod.categoryId : storeData.categories[0].id;
+      document.getElementById('prodPrice').value = prod ? prod.price : '';
+      document.getElementById('prodOldPrice').value = prod && prod.oldPrice ? prod.oldPrice : '';
+      document.getElementById('prodBadge').value = prod ? (prod.badge || '') : '';
+      document.getElementById('prodColors').value = prod ? (prod.colors || []).join(', ') : '';
+      document.getElementById('prodDesc').value = prod ? (prod.description || '') : '';
+      document.getElementById('prodInStock').checked = prod ? prod.inStock : true;
+      document.getElementById('prodFeatured').checked = prod ? !!prod.featured : false;
+      document.getElementById('prodImageUrl').value = prod ? (prod.image || '') : '';
+      document.getElementById('prodImgPreview').src = (prod && prod.image) ? prod.image : '/assets/youka-logo.jpg';
+      document.getElementById('uploadStatus').textContent = 'JPG, PNG, WEBP — حتى 8 ميجابايت';
+
+      selectedSizes = prod && prod.sizes ? [...prod.sizes] : ['S', 'M', 'L', 'XL'];
+      renderSizeChips();
+
+      const dlg = document.getElementById('prodDialog');
+      dlg.classList.remove('hidden');
+      dlg.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeProdDialog() {
+      const dlg = document.getElementById('prodDialog');
+      dlg.classList.add('hidden');
+      dlg.classList.remove('flex');
+    }
+
+    // Event Listeners
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const pin = document.getElementById('pinInput').value.trim();
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'خطأ في الدخول');
+        adminToken = data.token;
+        sessionStorage.setItem('youka_admin_token', adminToken);
+        showDashboard();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btnLogout').onclick = () => {
+      adminToken = '';
+      sessionStorage.removeItem('youka_admin_token');
+      showLogin();
+    };
+
+    document.getElementById('btnCopyStoreLink').onclick = () => {
+      const url = `${window.location.origin}/`;
+      navigator.clipboard.writeText(url).then(() => showToast('تم نسخ رابط العملاء: ' + url));
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.dataset.active = String(b.dataset.tab === target));
+        ['products', 'categories', 'settings'].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== target);
+        });
+      };
+    });
+
+    document.getElementById('adminSearch').addEventListener('input', renderProductsList);
+    document.getElementById('adminCatFilter').addEventListener('change', renderProductsList);
+
+    document.getElementById('btnOpenAddProduct').onclick = () => openProdDialog(null);
+    document.getElementById('closeProdDialog').onclick = closeProdDialog;
+    document.getElementById('cancelProdDialog').onclick = closeProdDialog;
+
+    document.getElementById('prodImageUrl').addEventListener('input', e => {
+      document.getElementById('prodImgPreview').src = e.target.value.trim() || '/assets/youka-logo.jpg';
+    });
+
+    document.getElementById('prodFileInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const status = document.getElementById('uploadStatus');
+      status.textContent = 'جاري رفع الصورة...';
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await api('/api/admin/upload', {
+            method: 'POST',
+            body: JSON.stringify({ filename: file.name, dataUrl: reader.result }),
+          });
+          document.getElementById('prodImageUrl').value = res.url;
+          document.getElementById('prodImgPreview').src = res.url;
+          status.textContent = 'تم رفع الصورة بنجاح ✓';
+        } catch (err) {
+          status.textContent = err.message;
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('productForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const id = document.getElementById('prodId').value;
+      const colorsRaw = document.getElementById('prodColors').value.trim();
+      const payload = {
+        name: document.getElementById('prodName').value.trim(),
+        categoryId: document.getElementById('prodCategory').value,
+        price: Number(document.getElementById('prodPrice').value),
+        oldPrice: document.getElementById('prodOldPrice').value ? Number(document.getElementById('prodOldPrice').value) : null,
+        badge: document.getElementById('prodBadge').value,
+        sizes: selectedSizes,
+        colors: colorsRaw ? colorsRaw.split(/[,،]/).map(s => s.trim()).filter(Boolean) : [],
+        description: document.getElementById('prodDesc').value.trim(),
+        inStock: document.getElementById('prodInStock').checked,
+        featured: document.getElementById('prodFeatured').checked,
+        image: document.getElementById('prodImageUrl').value.trim(),
+      };
+
+      try {
+        if (id) {
+          await api(`/api/admin/products/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+          showToast('تم تحديث المنتج بنجاح');
+        } else {
+          await api('/api/admin/products', { method: 'POST', body: JSON.stringify(payload) });
+          showToast('تمت إضافة المنتج ونشره في المتجر');
+        }
+        closeProdDialog();
+        loadStore();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('addCategoryForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = document.getElementById('newCatName').value.trim();
+      const subtitle = document.getElementById('newCatSub').value.trim();
+      if (!name) return;
+      try {
+        await api('/api/admin/categories', { method: 'POST', body: JSON.stringify({ name, subtitle }) });
+        document.getElementById('newCatName').value = '';
+        document.getElementById('newCatSub').value = '';
+        showToast(`تم إنشاء قسم "${name}" بنجاح`);
+        loadStore();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('settingsForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const payload = {
+        whatsapp: document.getElementById('setWhatsapp').value.trim(),
+        currency: document.getElementById('setCurrency').value.trim() || 'ج.م',
+        announcement: document.getElementById('setAnnouncement').value.trim(),
+        heroTitle: document.getElementById('setHeroTitle').value.trim(),
+        heroSubtitle: document.getElementById('setHeroSubtitle').value.trim(),
+        instagram: document.getElementById('setInstagram').value.trim(),
+      };
+      const newPin = document.getElementById('setAdminPin').value.trim();
+      if (newPin) payload.adminPin = newPin;
+      try {
+        await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify(payload) });
+        showToast('تم حفظ إعدادات المتجر بنجاح');
+        loadStore();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    // Boot
+    (async () => {
+      lucide.createIcons();
+      if (adminToken) {
+        try {
+          await api('/api/admin/verify');
+          showDashboard();
+        } catch {
+          showLogin();
+        }
+      } else {
+        showLogin();
+      }
+    })();
+  </script>
+</body>
+</html>

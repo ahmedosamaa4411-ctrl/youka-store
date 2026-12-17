@@ -1,0 +1,119 @@
+/* YOUKA STORE — shadcn/ui Luxury Obsidian & Rose Gold Theme Tokens */
+:root {
+  --background: 240 14% 4.5%;
+  --foreground: 30 14% 94%;
+  --card: 240 12% 7%;
+  --card-foreground: 30 14% 94%;
+  --popover: 240 12% 7.5%;
+  --popover-foreground: 30 14% 94%;
+  --primary: 13 69% 81%;         /* Champagne Rose Gold #F1BCAE */
+  --primary-foreground: 240 14% 6%;
+  --secondary: 240 8% 13%;
+  --secondary-foreground: 30 10% 88%;
+  --muted: 240 8% 12%;
+  --muted-foreground: 24 6% 62%;
+  --accent: 13 45% 18%;
+  --accent-foreground: 13 69% 85%;
+  --destructive: 0 65% 54%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 8% 16%;
+  --input: 240 8% 16%;
+  --ring: 13 69% 81%;
+  --radius: 0.75rem;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+}
+
+.font-brand {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+}
+
+/* Subtle luxury velvet ambient background */
+.youka-velvet-bg {
+  background:
+    radial-gradient(ellipse 65% 45% at 50% 0%, rgba(241, 188, 174, 0.11) 0%, rgba(241, 188, 174, 0.02) 48%, transparent 75%),
+    linear-gradient(135deg, #111116 0%, #0B0B0E 48%, #070709 100%);
+}
+
+/* shadcn/ui styled primitives */
+.sh-card {
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+}
+
+.sh-btn-primary {
+  background: linear-gradient(135deg, #F6CFC4 0%, #EAB6A7 55%, #CFA092 100%);
+  color: #0B0B0E;
+  font-weight: 700;
+  border-radius: calc(var(--radius) - 2px);
+  transition: all 0.2s ease;
+}
+.sh-btn-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px -8px rgba(241, 188, 174, 0.4);
+}
+
+.sh-btn-outline {
+  background: transparent;
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--foreground));
+  border-radius: calc(var(--radius) - 2px);
+  transition: all 0.18s ease;
+}
+.sh-btn-outline:hover {
+  background: hsl(var(--secondary));
+  border-color: rgba(241, 188, 174, 0.45);
+}
+
+.sh-input {
+  background-color: hsl(240 10% 6%);
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--foreground));
+  border-radius: calc(var(--radius) - 2px);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.sh-input:focus {
+  outline: none;
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 2px rgba(241, 188, 174, 0.2);
+}
+
+.sh-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.65rem;
+}
+
+/* Scrollbar polish */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0B0E;
+}
+::-webkit-scrollbar-thumb {
+  background: #272730;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(241, 188, 174, 0.45);
+}
