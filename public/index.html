@@ -42,10 +42,53 @@
   <link rel="stylesheet" href="/assets/shadcn-theme.css" />
   <style>
     .product-card-img {
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .product-card:hover .product-card-img {
       transform: scale(1.06);
+    }
+    /* Pro GPU-accelerated crossfade + subtle Ken Burns zoom for multi-image cards & modal */
+    .slide-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.08);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 3.6s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+      pointer-events: none;
+    }
+    .slide-img.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .product-card:hover .slide-img.is-active {
+      transform: scale(1.05);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-dot {
+      height: 4px;
+      width: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+    }
+    .slide-dot.is-active {
+      width: 20px;
+      background: #F1BCAE;
+      box-shadow: 0 0 8px rgba(241, 188, 174, 0.6);
+    }
+    @keyframes modalProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .modal-progress-bar {
+      transform-origin: right center;
+      animation: modalProgress 3.8s linear forwards;
     }
     .cat-pill[data-active="true"] {
       background: linear-gradient(135deg, #F6CFC4 0%, #E6B1A2 100%);
@@ -214,12 +257,16 @@
     <!-- Designer Credit Bar -->
     <div class="border-t border-white/[0.06] bg-black/30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-        <div class="flex items-center gap-2">
-          <span>تصميم</span>
-          <span class="font-semibold text-[#F1BCAE] tracking-wide" dir="ltr">Eng/Ahmed Osama</span>
+        <div class="flex items-center gap-3">
+          <img src="/assets/ahmed-osama-logo.jpg" alt="Eng/Ahmed Osama"
+               class="w-14 h-9 rounded-lg object-cover border border-[#F1BCAE]/35 shadow-[0_0_16px_rgba(241,188,174,0.16)] shrink-0" />
+          <div class="flex flex-col leading-tight">
+            <span class="text-[10px] text-muted-foreground">تصميم وتطوير</span>
+            <span class="font-semibold text-sm text-[#F1BCAE] tracking-wide" dir="ltr">Eng/Ahmed Osama</span>
+          </div>
         </div>
-        <div class="flex items-center gap-2.5">
-          <span class="opacity-70">للتواصل:</span>
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <span class="text-[#D7D5D2]">لإنشاء موقع خاص بك تواصل معنا:</span>
           <a href="https://www.facebook.com/share/1Ect2u5AMk/" target="_blank" rel="noopener"
              class="sh-btn-outline px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 text-[11px] hover:border-[#F1BCAE]/60 transition"
              title="Facebook">
@@ -244,8 +291,21 @@
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
 
-      <div class="bg-[#121217] aspect-[3/4] md:aspect-auto md:h-full overflow-hidden">
-        <img id="modalImg" src="" alt="" class="w-full h-full object-cover" />
+      <div class="bg-[#121217] flex flex-col">
+        <div id="modalGalleryStage" class="relative aspect-[3/4] md:flex-1 md:min-h-[420px] overflow-hidden select-none">
+          <div id="modalSlidesWrap" class="absolute inset-0"></div>
+          <button id="modalPrevImg" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 border border-white/15 backdrop-blur-md flex items-center justify-center text-white transition cursor-pointer" aria-label="الصورة السابقة">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <button id="modalNextImg" type="button" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 border border-white/15 backdrop-blur-md flex items-center justify-center text-white transition cursor-pointer" aria-label="الصورة التالية">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <div id="modalImgCounter" class="hidden absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-black/60 border border-white/15 backdrop-blur-md text-[11px] font-medium text-[#F1BCAE]" dir="ltr"></div>
+          <div id="modalProgressWrap" class="hidden absolute inset-x-0 bottom-0 h-[2.5px] bg-white/10 z-10 overflow-hidden">
+            <div id="modalProgressFill" class="h-full bg-[#F1BCAE]"></div>
+          </div>
+        </div>
+        <div id="modalThumbs" class="hidden p-2.5 bg-[#0D0D12] border-t border-white/[0.07] flex items-center gap-2 overflow-x-auto"></div>
       </div>
 
       <div class="p-6 flex flex-col justify-between gap-5">
@@ -336,6 +396,29 @@
     let selectedSize = '';
     let selectedColor = '';
     let bag = JSON.parse(localStorage.getItem('youka_bag') || '[]');
+    let cardSliderTimers = [];
+    let cardSliderObserver = null;
+    let modalGalleryImages = [];
+    let modalGalleryIndex = 0;
+    let modalAutoTimer = null;
+    let modalTouchStartX = 0;
+
+    function getProductImages(prod) {
+      if (Array.isArray(prod.images) && prod.images.length) {
+        const clean = prod.images.filter(Boolean);
+        if (clean.length) return clean;
+      }
+      return [prod.image || FALLBACK_IMG];
+    }
+
+    function clearCardSliders() {
+      cardSliderTimers.forEach(t => clearInterval(t));
+      cardSliderTimers = [];
+      if (cardSliderObserver) {
+        cardSliderObserver.disconnect();
+        cardSliderObserver = null;
+      }
+    }
 
     document.getElementById('yearSpan').textContent = new Date().getFullYear();
 
@@ -452,6 +535,7 @@
       else if (sortMode === 'price-desc') list.sort((a, b) => b.price - a.price);
       else list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
+      clearCardSliders();
       grid.innerHTML = '';
       if (!list.length) {
         empty.classList.remove('hidden');
@@ -460,12 +544,15 @@
       }
       empty.classList.add('hidden');
 
-      list.forEach(prod => {
+      const multiImageCards = [];
+
+      list.forEach((prod, cardIdx) => {
         const card = document.createElement('article');
         card.className = 'product-card sh-card overflow-hidden flex flex-col group cursor-pointer hover:border-[#F1BCAE]/40 transition';
         card.onclick = () => openProductModal(prod);
 
-        const imgSrc = prod.image || FALLBACK_IMG;
+        const imgs = getProductImages(prod);
+        const hasMulti = imgs.length > 1;
         const badgeHtml = !prod.inStock
           ? `<span class="sh-badge bg-black/75 text-zinc-300 border border-white/15 backdrop-blur-md">نفذت الكمية</span>`
           : (prod.badge ? `<span class="sh-badge bg-[#0B0B0E]/80 text-[#F1BCAE] border border-[#F1BCAE]/40 backdrop-blur-md">${prod.badge}</span>` : '');
@@ -474,11 +561,24 @@
           `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/10 text-muted-foreground">${sz}</span>`
         ).join('');
 
+        const mediaHtml = hasMulti
+          ? `
+            ${imgs.map((src, i) => `<img src="${src}" alt="${prod.name}" loading="${i === 0 ? 'eager' : 'lazy'}" onerror="this.src='${FALLBACK_IMG}'" class="slide-img ${i === 0 ? 'is-active' : ''}" />`).join('')}
+            <div class="absolute top-3 left-3 z-10 px-2 py-0.5 rounded-full bg-black/55 border border-white/15 backdrop-blur-md text-[10px] text-[#F1BCAE] flex items-center gap-1">
+              <i data-lucide="images" class="w-3 h-3"></i>
+              <span>${imgs.length}</span>
+            </div>
+            <div class="card-dots absolute bottom-2.5 inset-x-0 z-10 flex items-center justify-center gap-1.5 pointer-events-none">
+              ${imgs.map((_, i) => `<span class="slide-dot ${i === 0 ? 'is-active' : ''}"></span>`).join('')}
+            </div>
+          `
+          : `<img src="${imgs[0]}" alt="${prod.name}" onerror="this.src='${FALLBACK_IMG}'" class="product-card-img w-full h-full object-cover" />`;
+
         card.innerHTML = `
           <div class="relative aspect-[3/4] bg-[#121218] overflow-hidden">
-            <img src="${imgSrc}" alt="${prod.name}" onerror="this.src='${FALLBACK_IMG}'" class="product-card-img w-full h-full object-cover" />
-            <div class="absolute top-3 right-3 flex flex-wrap gap-1.5">${badgeHtml}</div>
-            <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition flex justify-center">
+            ${mediaHtml}
+            <div class="absolute top-3 right-3 z-10 flex flex-wrap gap-1.5">${badgeHtml}</div>
+            <div class="absolute inset-x-0 bottom-0 p-3 pb-7 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition flex justify-center z-10">
               <span class="sh-btn-primary px-4 py-1.5 text-xs inline-flex items-center gap-1.5">
                 <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                 عرض التفاصيل
@@ -505,8 +605,131 @@
           </div>
         `;
         grid.appendChild(card);
+
+        if (hasMulti) {
+          multiImageCards.push({ card, count: imgs.length, idx: 0, visible: false, hovered: false, offset: (cardIdx % 4) * 550 });
+          card.addEventListener('mouseenter', () => { multiImageCards.find(c => c.card === card).hovered = true; });
+          card.addEventListener('mouseleave', () => { multiImageCards.find(c => c.card === card).hovered = false; });
+        }
       });
+
+      if (multiImageCards.length) {
+        cardSliderObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            const item = multiImageCards.find(c => c.card === entry.target);
+            if (item) item.visible = entry.isIntersecting;
+          });
+        }, { threshold: 0.25 });
+
+        multiImageCards.forEach(item => {
+          cardSliderObserver.observe(item.card);
+          const startTimer = setTimeout(() => {
+            const iv = setInterval(() => {
+              if (!item.visible || item.hovered || document.hidden) return;
+              const slides = item.card.querySelectorAll('.slide-img');
+              const dots = item.card.querySelectorAll('.slide-dot');
+              if (slides.length < 2) return;
+              slides[item.idx].classList.remove('is-active');
+              if (dots[item.idx]) dots[item.idx].classList.remove('is-active');
+              item.idx = (item.idx + 1) % slides.length;
+              slides[item.idx].classList.add('is-active');
+              if (dots[item.idx]) dots[item.idx].classList.add('is-active');
+            }, 3400);
+            cardSliderTimers.push(iv);
+          }, item.offset);
+          cardSliderTimers.push(startTimer);
+        });
+      }
+
       lucide.createIcons();
+    }
+
+    function stopModalAutoplay() {
+      if (modalAutoTimer) {
+        clearInterval(modalAutoTimer);
+        modalAutoTimer = null;
+      }
+    }
+
+    function restartModalProgress() {
+      const fill = document.getElementById('modalProgressFill');
+      if (!fill) return;
+      fill.classList.remove('modal-progress-bar');
+      void fill.offsetWidth;
+      fill.classList.add('modal-progress-bar');
+    }
+
+    function setModalSlide(newIdx, resetTimer = false) {
+      if (!modalGalleryImages.length) return;
+      modalGalleryIndex = (newIdx + modalGalleryImages.length) % modalGalleryImages.length;
+
+      const slides = document.querySelectorAll('#modalSlidesWrap .slide-img');
+      slides.forEach((el, i) => el.classList.toggle('is-active', i === modalGalleryIndex));
+
+      const thumbs = document.querySelectorAll('#modalThumbs button');
+      thumbs.forEach((btn, i) => {
+        btn.classList.toggle('border-[#F1BCAE]', i === modalGalleryIndex);
+        btn.classList.toggle('opacity-100', i === modalGalleryIndex);
+        btn.classList.toggle('border-white/15', i !== modalGalleryIndex);
+        btn.classList.toggle('opacity-55', i !== modalGalleryIndex);
+      });
+
+      const counter = document.getElementById('modalImgCounter');
+      if (modalGalleryImages.length > 1) {
+        counter.textContent = `${modalGalleryIndex + 1} / ${modalGalleryImages.length}`;
+        restartModalProgress();
+      }
+      if (resetTimer && modalGalleryImages.length > 1) {
+        startModalAutoplay();
+      }
+    }
+
+    function startModalAutoplay() {
+      stopModalAutoplay();
+      if (modalGalleryImages.length <= 1) return;
+      restartModalProgress();
+      modalAutoTimer = setInterval(() => {
+        if (!document.hidden) setModalSlide(modalGalleryIndex + 1, false);
+      }, 3800);
+    }
+
+    function renderModalGallery(prod) {
+      modalGalleryImages = getProductImages(prod);
+      modalGalleryIndex = 0;
+
+      const slidesWrap = document.getElementById('modalSlidesWrap');
+      const thumbsWrap = document.getElementById('modalThumbs');
+      const prevBtn = document.getElementById('modalPrevImg');
+      const nextBtn = document.getElementById('modalNextImg');
+      const counter = document.getElementById('modalImgCounter');
+      const progWrap = document.getElementById('modalProgressWrap');
+
+      slidesWrap.innerHTML = modalGalleryImages.map((src, i) =>
+        `<img src="${src}" alt="${prod.name}" onerror="this.src='${FALLBACK_IMG}'" class="slide-img ${i === 0 ? 'is-active' : ''}" />`
+      ).join('');
+
+      const hasMulti = modalGalleryImages.length > 1;
+      prevBtn.classList.toggle('hidden', !hasMulti);
+      nextBtn.classList.toggle('hidden', !hasMulti);
+      counter.classList.toggle('hidden', !hasMulti);
+      progWrap.classList.toggle('hidden', !hasMulti);
+      thumbsWrap.classList.toggle('hidden', !hasMulti);
+
+      thumbsWrap.innerHTML = '';
+      if (hasMulti) {
+        counter.textContent = `1 / ${modalGalleryImages.length}`;
+        modalGalleryImages.forEach((src, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-14 h-16 rounded-lg overflow-hidden border shrink-0 transition cursor-pointer ${i === 0 ? 'border-[#F1BCAE] opacity-100' : 'border-white/15 opacity-55 hover:opacity-90'}`;
+          btn.innerHTML = `<img src="${src}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover" />`;
+          btn.onclick = () => setModalSlide(i, true);
+          thumbsWrap.appendChild(btn);
+        });
+        startModalAutoplay();
+      } else {
+        stopModalAutoplay();
+      }
     }
 
     function openProductModal(prod) {
@@ -514,8 +737,7 @@
       selectedSize = (prod.sizes && prod.sizes[0]) || '';
       selectedColor = (prod.colors && prod.colors[0]) || '';
 
-      document.getElementById('modalImg').src = prod.image || FALLBACK_IMG;
-      document.getElementById('modalImg').onerror = function() { this.src = FALLBACK_IMG; };
+      renderModalGallery(prod);
       document.getElementById('modalCategory').textContent = getCategoryName(prod.categoryId);
 
       const badgeEl = document.getElementById('modalBadge');
@@ -586,6 +808,7 @@
     }
 
     function closeModal() {
+      stopModalAutoplay();
       const modal = document.getElementById('productModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -668,6 +891,17 @@
     document.getElementById('productModal').addEventListener('click', e => {
       if (e.target.id === 'productModal') closeModal();
     });
+    document.getElementById('modalPrevImg').onclick = () => setModalSlide(modalGalleryIndex - 1, true);
+    document.getElementById('modalNextImg').onclick = () => setModalSlide(modalGalleryIndex + 1, true);
+    const modalStage = document.getElementById('modalGalleryStage');
+    modalStage.addEventListener('mouseenter', stopModalAutoplay);
+    modalStage.addEventListener('mouseleave', startModalAutoplay);
+    modalStage.addEventListener('touchstart', e => { modalTouchStartX = e.touches[0].clientX; }, { passive: true });
+    modalStage.addEventListener('touchend', e => {
+      if (modalGalleryImages.length <= 1) return;
+      const dx = e.changedTouches[0].clientX - modalTouchStartX;
+      if (Math.abs(dx) > 40) setModalSlide(dx > 0 ? modalGalleryIndex - 1 : modalGalleryIndex + 1, true);
+    }, { passive: true });
 
     document.getElementById('btnAddToBag').onclick = () => {
       if (!currentModalProduct || !currentModalProduct.inStock) return;

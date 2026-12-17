@@ -268,23 +268,35 @@
       <form id="productForm" class="space-y-4">
         <input id="prodId" type="hidden" />
 
-        <!-- Image Upload + Preview -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-          <div class="sm:col-span-4">
-            <div class="aspect-[3/4] rounded-xl overflow-hidden bg-[#13131A] border border-white/10 flex items-center justify-center">
+        <!-- Multi-Image Upload + Gallery Manager -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+          <div class="sm:col-span-4 space-y-2">
+            <div class="aspect-[3/4] rounded-xl overflow-hidden bg-[#13131A] border border-white/10 flex items-center justify-center relative">
               <img id="prodImgPreview" src="/assets/youka-logo.jpg" class="w-full h-full object-cover" />
+              <span id="prodImgCountBadge" class="hidden absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/75 text-[#F1BCAE] border border-[#F1BCAE]/40 backdrop-blur-md"></span>
             </div>
           </div>
           <div class="sm:col-span-8 space-y-3">
             <label class="block border border-dashed border-[#F1BCAE]/40 hover:border-[#F1BCAE] rounded-xl p-4 text-center cursor-pointer bg-[#F1BCAE]/[0.03] transition">
-              <input id="prodFileInput" type="file" accept="image/*" class="hidden" />
-              <i data-lucide="upload-cloud" class="w-6 h-6 mx-auto text-[#F1BCAE] mb-1.5"></i>
-              <div class="text-xs font-semibold">اضغطي لرفع صورة المنتج من جهازك</div>
-              <div id="uploadStatus" class="text-[11px] text-muted-foreground mt-0.5">JPG, PNG, WEBP — حتى 8 ميجابايت</div>
+              <input id="prodFileInput" type="file" accept="image/*" multiple class="hidden" />
+              <i data-lucide="images" class="w-6 h-6 mx-auto text-[#F1BCAE] mb-1.5"></i>
+              <div class="text-xs font-semibold">اضغطي لرفع صورة أو أكثر للمنتج</div>
+              <div id="uploadStatus" class="text-[11px] text-muted-foreground mt-0.5">يمكنك اختيار عدة صور معاً • JPG, PNG, WEBP</div>
             </label>
             <div class="space-y-1">
-              <label class="text-[11px] text-muted-foreground">أو الصقي رابط صورة مباشر:</label>
-              <input id="prodImageUrl" type="text" dir="ltr" placeholder="https://... أو /uploads/..." class="sh-input w-full px-3 py-2 text-xs text-left" />
+              <label class="text-[11px] text-muted-foreground">أو أضيفي رابط صورة مباشر:</label>
+              <div class="flex gap-2">
+                <input id="prodImageUrl" type="text" dir="ltr" placeholder="https://... أو /uploads/..." class="sh-input flex-1 px-3 py-2 text-xs text-left" />
+                <button type="button" id="btnAddImageUrl" class="sh-btn-outline px-3 py-2 text-xs shrink-0 cursor-pointer hover:border-[#F1BCAE]/60">+ إضافة</button>
+              </div>
+            </div>
+            <!-- Uploaded Images Thumbnails -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>صور المنتج (أول صورة هي الرئيسية):</span>
+                <span id="galleryCountHint" class="text-[#F1BCAE]">0 صور</span>
+              </div>
+              <div id="prodImagesGallery" class="flex flex-wrap gap-2 min-h-[58px] p-2 rounded-xl bg-[#111116] border border-white/[0.07]"></div>
             </div>
           </div>
         </div>
@@ -369,6 +381,87 @@
     let adminToken = sessionStorage.getItem('youka_admin_token') || '';
     let storeData = { settings: {}, categories: [], products: [] };
     let selectedSizes = ['S', 'M', 'L', 'XL'];
+    let prodImages = [];
+
+    function getProductImages(p) {
+      if (Array.isArray(p.images) && p.images.length) return p.images.filter(Boolean);
+      return p.image ? [p.image] : [];
+    }
+
+    function compressImageIfNeeded(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('فشل قراءة الصورة'));
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          // Compress if > 1.5MB so mobile uploads stay fast and within Vercel payload limits
+          if (file.size <= 1.5 * 1024 * 1024) return resolve(dataUrl);
+          const img = new Image();
+          img.onerror = () => resolve(dataUrl);
+          img.onload = () => {
+            const maxDim = 1400;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderProdImagesGallery() {
+      const wrap = document.getElementById('prodImagesGallery');
+      const preview = document.getElementById('prodImgPreview');
+      const badge = document.getElementById('prodImgCountBadge');
+      const hint = document.getElementById('galleryCountHint');
+
+      hint.textContent = `${prodImages.length} ${prodImages.length === 1 ? 'صورة' : 'صور'}`;
+      if (prodImages.length > 1) {
+        badge.textContent = `${prodImages.length} صور`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      preview.src = prodImages[0] || '/assets/youka-logo.jpg';
+      wrap.innerHTML = '';
+
+      if (!prodImages.length) {
+        wrap.innerHTML = `<div class="w-full text-center text-[11px] text-muted-foreground py-3">لم يتم إضافة صور بعد</div>`;
+        return;
+      }
+
+      prodImages.forEach((url, idx) => {
+        const item = document.createElement('div');
+        item.className = `relative group w-16 h-20 rounded-lg overflow-hidden border ${idx === 0 ? 'border-[#F1BCAE] ring-1 ring-[#F1BCAE]/40' : 'border-white/15'} bg-[#18181F] shrink-0`;
+        item.innerHTML = `
+          <img src="${url}" onerror="this.src='/assets/youka-logo.jpg'" class="w-full h-full object-cover cursor-pointer" title="اضغطي للمعاينة" />
+          ${idx === 0 ? '<span class="absolute bottom-0 inset-x-0 bg-[#F1BCAE] text-[#0B0B0E] text-[9px] font-bold text-center py-0.5">رئيسية</span>' : `<button type="button" data-primary="${idx}" class="absolute bottom-0 inset-x-0 bg-black/75 text-[9px] text-white/90 hover:text-[#F1BCAE] text-center py-0.5 opacity-0 group-hover:opacity-100 transition cursor-pointer">اجعليها رئيسية</button>`}
+          <button type="button" data-rmimg="${idx}" class="absolute top-1 left-1 w-5 h-5 rounded-full bg-black/80 text-white hover:bg-red-500 flex items-center justify-center text-[11px] leading-none cursor-pointer" title="حذف الصورة">×</button>
+        `;
+        item.querySelector('img').onclick = () => { preview.src = url; };
+        wrap.appendChild(item);
+      });
+
+      wrap.querySelectorAll('[data-rmimg]').forEach(b => b.onclick = () => {
+        prodImages.splice(Number(b.dataset.rmimg), 1);
+        renderProdImagesGallery();
+      });
+      wrap.querySelectorAll('[data-primary]').forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.primary);
+        const [picked] = prodImages.splice(i, 1);
+        prodImages.unshift(picked);
+        renderProdImagesGallery();
+      });
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -461,10 +554,14 @@
 
       const curr = storeData.settings.currency || 'ج.م';
       list.forEach(p => {
+        const imgs = getProductImages(p);
         const card = document.createElement('div');
         card.className = 'sh-card p-3.5 flex gap-3.5 items-start';
         card.innerHTML = `
-          <img src="${p.image || '/assets/youka-logo.jpg'}" onerror="this.src='/assets/youka-logo.jpg'" class="w-20 h-26 aspect-[3/4] rounded-lg object-cover bg-[#13131A] shrink-0" />
+          <div class="relative w-20 h-26 aspect-[3/4] rounded-lg overflow-hidden bg-[#13131A] shrink-0">
+            <img src="${imgs[0] || '/assets/youka-logo.jpg'}" onerror="this.src='/assets/youka-logo.jpg'" class="w-full h-full object-cover" />
+            ${imgs.length > 1 ? `<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-[#F1BCAE] text-[9px] font-bold border border-[#F1BCAE]/30">${imgs.length} صور</span>` : ''}
+          </div>
           <div class="flex-1 min-w-0 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] text-[#F1BCAE]">${getCatName(p.categoryId)}</span>
@@ -575,9 +672,10 @@
       document.getElementById('prodDesc').value = prod ? (prod.description || '') : '';
       document.getElementById('prodInStock').checked = prod ? prod.inStock : true;
       document.getElementById('prodFeatured').checked = prod ? !!prod.featured : false;
-      document.getElementById('prodImageUrl').value = prod ? (prod.image || '') : '';
-      document.getElementById('prodImgPreview').src = (prod && prod.image) ? prod.image : '/assets/youka-logo.jpg';
-      document.getElementById('uploadStatus').textContent = 'JPG, PNG, WEBP — حتى 8 ميجابايت';
+      document.getElementById('prodImageUrl').value = '';
+      prodImages = prod ? getProductImages(prod) : [];
+      renderProdImagesGallery();
+      document.getElementById('uploadStatus').textContent = 'يمكنك اختيار عدة صور معاً • JPG, PNG, WEBP';
 
       selectedSizes = prod && prod.sizes ? [...prod.sizes] : ['S', 'M', 'L', 'XL'];
       renderSizeChips();
@@ -645,34 +743,54 @@
     document.getElementById('closeProdDialog').onclick = closeProdDialog;
     document.getElementById('cancelProdDialog').onclick = closeProdDialog;
 
-    document.getElementById('prodImageUrl').addEventListener('input', e => {
-      document.getElementById('prodImgPreview').src = e.target.value.trim() || '/assets/youka-logo.jpg';
+    document.getElementById('btnAddImageUrl').onclick = () => {
+      const input = document.getElementById('prodImageUrl');
+      const url = input.value.trim();
+      if (!url) return;
+      if (!prodImages.includes(url)) prodImages.push(url);
+      input.value = '';
+      renderProdImagesGallery();
+    };
+
+    document.getElementById('prodImageUrl').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btnAddImageUrl').click();
+      }
     });
 
     document.getElementById('prodFileInput').addEventListener('change', async e => {
-      const file = e.target.files[0];
-      if (!file) return;
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
       const status = document.getElementById('uploadStatus');
-      status.textContent = 'جاري رفع الصورة...';
-      const reader = new FileReader();
-      reader.onload = async () => {
+      let uploaded = 0;
+      for (let i = 0; i < files.length; i++) {
+        status.textContent = `جاري رفع الصورة ${i + 1} من ${files.length}...`;
         try {
+          const dataUrl = await compressImageIfNeeded(files[i]);
           const res = await api('/api/admin/upload', {
             method: 'POST',
-            body: JSON.stringify({ filename: file.name, dataUrl: reader.result }),
+            body: JSON.stringify({ filename: files[i].name, dataUrl }),
           });
-          document.getElementById('prodImageUrl').value = res.url;
-          document.getElementById('prodImgPreview').src = res.url;
-          status.textContent = 'تم رفع الصورة بنجاح ✓';
+          if (res.url && !prodImages.includes(res.url)) {
+            prodImages.push(res.url);
+            renderProdImagesGallery();
+          }
+          uploaded++;
         } catch (err) {
           status.textContent = err.message;
         }
-      };
-      reader.readAsDataURL(file);
+      }
+      e.target.value = '';
+      if (uploaded > 0) {
+        status.textContent = `تم رفع ${uploaded} ${uploaded === 1 ? 'صورة' : 'صور'} بنجاح ✓`;
+      }
     });
 
     document.getElementById('productForm').addEventListener('submit', async e => {
       e.preventDefault();
+      const pendingUrl = document.getElementById('prodImageUrl').value.trim();
+      if (pendingUrl && !prodImages.includes(pendingUrl)) prodImages.push(pendingUrl);
       const id = document.getElementById('prodId').value;
       const colorsRaw = document.getElementById('prodColors').value.trim();
       const payload = {
@@ -686,7 +804,8 @@
         description: document.getElementById('prodDesc').value.trim(),
         inStock: document.getElementById('prodInStock').checked,
         featured: document.getElementById('prodFeatured').checked,
-        image: document.getElementById('prodImageUrl').value.trim(),
+        image: prodImages[0] || '',
+        images: prodImages,
       };
 
       try {
