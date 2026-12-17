@@ -1,4 +1,6 @@
 import base64
+import hashlib
+import hmac
 import json
 import mimetypes
 import os
@@ -6,6 +8,8 @@ import re
 import secrets
 import threading
 import time
+import urllib.error
+import urllib.request
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -14,6 +18,9 @@ from urllib.parse import urlparse
 BASE_DIR = Path(__file__).resolve().parent
 PUBLIC_DIR = BASE_DIR / "public"
 IS_VERCEL = bool(os.environ.get("VERCEL"))
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
+SUPABASE_BUCKET = "youka-uploads"
 BUNDLED_STORE_FILE = BASE_DIR / "data" / "store.json"
 if IS_VERCEL:
     DATA_DIR = Path("/tmp/youka-store/data")
@@ -153,7 +160,38 @@ DEFAULT_STORE = {
 }
 
 
+def use_supabase():
+    return bool(SUPABASE_URL and SUPABASE_SERVICE_KEY)
+
+
+def supabase_request(method, path, body=None, content_type="application/json", extra_headers=None):
+    url = f"{SUPABASE_URL}{path}"
+    headers = {
+        "apikey": SUPABASE_SERVICE_KEY,
+        "Authorization": f"Bearer {SUPABASE_SERVICE_KEY}",
+    }
+    if content_type:
+        headers["Content-Type"] = content_type
+    if extra_headers:
+        headers.update(extra_headers)
+    req = urllib.request.Request(url, data=body, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return resp.status, resp.read()
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="ignore")
+        raise RuntimeError(f"Supabase HTTP {e.code}: {err_body}")
+
+
+def load_initial_store():
+    if BUNDLED_STORE_FILE.exists():
+        return json.loads(BUNDLED_STORE_FILE.read_text(encoding="utf-8"))
+    return json.loads(json.dumps(DEFAULT_STORE))
+
+
 def ensure_store():
+    if use_supabase():
+        return
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
     if not STORE_FILE.exists():
@@ -168,17 +206,72 @@ def ensure_store():
 
 
 def read_store():
+    if use_supabase():
+        _, raw = supabase_request("GET", "/rest/v1/youka_store?id=eq.main&select=data")
+        rows = json.loads(raw.decode("utf-8") or "[]")
+        if rows and isinstance(rows[0].get("data"), dict):
+            return rows[0]["data"]
+        initial = load_initial_store()
+        write_store(initial)
+        return initial
     with DATA_LOCK:
         ensure_store()
         return json.loads(STORE_FILE.read_text(encoding="utf-8"))
 
 
 def write_store(data):
+    if use_supabase():
+        payload = json.dumps({"id": "main", "data": data}, ensure_ascii=False).encode("utf-8")
+        supabase_request(
+            "POST",
+            "/rest/v1/youka_store",
+            body=payload,
+            extra_headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
+        )
+        return
     with DATA_LOCK:
         ensure_store()
         tmp = STORE_FILE.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(STORE_FILE)
+
+
+def upload_image(filename, raw_bytes, mime_type):
+    if use_supabase():
+        supabase_request(
+            "POST",
+            f"/storage/v1/object/{SUPABASE_BUCKET}/{filename}",
+            body=raw_bytes,
+            content_type=mime_type,
+            extra_headers={"x-upsert": "true"},
+        )
+        return f"{SUPABASE_URL}/storage/v1/object/public/{SUPABASE_BUCKET}/{filename}"
+    ensure_store()
+    out_path = UPLOADS_DIR / filename
+    out_path.write_bytes(raw_bytes)
+    return f"/uploads/{filename}"
+
+
+def make_admin_token(admin_pin):
+    exp = int(time.time()) + 30 * 86400
+    secret = f"youka:{admin_pin}:{SUPABASE_SERVICE_KEY}".encode("utf-8")
+    sig = hmac.new(secret, str(exp).encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{exp}.{sig}"
+
+
+def verify_admin_token(token, admin_pin):
+    if not token or "." not in token:
+        return False
+    parts = token.split(".", 1)
+    try:
+        exp = int(parts[0])
+    except ValueError:
+        return False
+    if exp < int(time.time()):
+        return False
+    secret = f"youka:{admin_pin}:{SUPABASE_SERVICE_KEY}".encode("utf-8")
+    expected = hmac.new(secret, str(exp).encode("utf-8"), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(parts[1], expected)
 
 
 def public_store_payload(data):
@@ -215,7 +308,13 @@ class YoukaHandler(BaseHTTPRequestHandler):
 
     def is_authorized(self):
         token = self.headers.get("X-Admin-Token", "").strip()
-        return bool(token and token in ACTIVE_TOKENS)
+        if not token:
+            return False
+        if token in ACTIVE_TOKENS:
+            return True
+        data = read_store()
+        admin_pin = str(data["settings"].get("adminPin", "Aya01207826244"))
+        return verify_admin_token(token, admin_pin)
 
     def serve_file(self, filepath: Path):
         if not filepath.exists() or not filepath.is_file():
@@ -278,8 +377,9 @@ class YoukaHandler(BaseHTTPRequestHandler):
                 return
             pin = str(body.get("pin", "")).strip()
             data = read_store()
-            if pin == str(data["settings"].get("adminPin", "Aya01207826244")):
-                token = secrets.token_hex(24)
+            admin_pin = str(data["settings"].get("adminPin", "Aya01207826244"))
+            if pin == admin_pin:
+                token = make_admin_token(admin_pin)
                 ACTIVE_TOKENS.add(token)
                 self.send_json(200, {"token": token})
             else:
@@ -310,9 +410,8 @@ class YoukaHandler(BaseHTTPRequestHandler):
                     self.send_json(400, {"error": "حجم الصورة يتجاوز 8 ميجابايت"})
                     return
                 filename = f"{uuid.uuid4().hex}{ext}"
-                out_path = UPLOADS_DIR / filename
-                out_path.write_bytes(raw_bytes)
-                self.send_json(201, {"url": f"/uploads/{filename}"})
+                url = upload_image(filename, raw_bytes, mime_type)
+                self.send_json(201, {"url": url})
             except Exception as e:
                 self.send_json(500, {"error": f"فشل رفع الصورة: {e}"})
             return
